@@ -24,7 +24,7 @@ function init() {
 
         let imageData = file.dataURL;
 
-        var url = "http://127.0.0.1:5000/classify_image";
+        var url = "https://sports-classifier-api.onrender.com/classify_image";
 
         $.post(url, {
             image_data: imageData
