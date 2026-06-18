@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Person Classifier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="./dropzone.min.css">
+    <link rel="stylesheet" href="./app.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-inner">
+            <span class="header-eyebrow">AI · Computer Vision</span>
+            <h1 class="header-title">Sports<span class="accent">ID</span></h1>
+            <p class="header-sub">Upload a photo — our model identifies the athlete in seconds.</p>
+        </div>
+    </header>
+
+    <!-- ATHLETE CARDS -->
+    <section class="athletes-section">
+        <div class="section-label">Recognisable Athletes</div>
+        <div class="athletes-grid">
+
+            <div class="athlete-card" data-player="lionel_messi">
+                <div class="athlete-img-wrap">
+                    <img src="./images/messi.jpeg" alt="Lionel Messi">
+                    <div class="athlete-overlay"></div>
+                </div>
+                <div class="athlete-info">
+                    <span class="athlete-sport">Football</span>
+                    <h3 class="athlete-name">Lionel Messi</h3>
+                </div>
+            </div>
+
+            <div class="athlete-card" data-player="maria_sharapova">
+                <div class="athlete-img-wrap">
+                    <img src="./images/sharapova.jpeg" alt="Maria Sharapova">
+                    <div class="athlete-overlay"></div>
+                </div>
+                <div class="athlete-info">
+                    <span class="athlete-sport">Tennis</span>
+                    <h3 class="athlete-name">Maria Sharapova</h3>
+                </div>
+            </div>
+
+            <div class="athlete-card" data-player="roger_federer">
+                <div class="athlete-img-wrap">
+                    <img src="./images/federer.jpeg" alt="Roger Federer">
+                    <div class="athlete-overlay"></div>
+                </div>
+                <div class="athlete-info">
+                    <span class="athlete-sport">Tennis</span>
+                    <h3 class="athlete-name">Roger Federer</h3>
+                </div>
+            </div>
+
+            <div class="athlete-card" data-player="serena_williams">
+                <div class="athlete-img-wrap">
+                    <img src="./images/serena.jpeg" alt="Serena Williams">
+                    <div class="athlete-overlay"></div>
+                </div>
+                <div class="athlete-info">
+                    <span class="athlete-sport">Tennis</span>
+                    <h3 class="athlete-name">Serena Williams</h3>
+                </div>
+            </div>
+
+            <div class="athlete-card" data-player="virat_kohli">
+                <div class="athlete-img-wrap">
+                    <img src="./images/virat.jpeg" alt="Virat Kohli">
+                    <div class="athlete-overlay"></div>
+                </div>
+                <div class="athlete-info">
+                    <span class="athlete-sport">Cricket</span>
+                    <h3 class="athlete-name">Virat Kohli</h3>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CLASSIFIER PANEL -->
+    <section class="classifier-section">
+        <div class="classifier-grid">
+
+            <!-- Upload Column -->
+            <div class="upload-col">
+                <div class="upload-label">Upload Image</div>
+                <!-- FIX: form action was "/file-upload" — corrected to "#" since dropzone handles upload via JS -->
+                <form action="#" class="dropzone" id="dropzone">
+                    <div class="dz-message needsclick">
+                        <div class="upload-icon">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polyline points="16 16 12 12 8 16"></polyline>
+                                <line x1="12" y1="12" x2="12" y2="21"></line>
+                                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+                            </svg>
+                        </div>
+                        <p class="upload-hint">Drop an image here<br><span>or click to browse</span></p>
+                    </div>
+                </form>
+                <button id="submitBtn" type="button">
+                    <span class="btn-text">Classify Athlete</span>
+                    <span class="btn-spinner" id="btnSpinner" style="display:none;">Analysing…</span>
+                </button>
+            </div>
+
+            <!-- Results Column -->
+            <div class="results-col">
+
+                <!-- Error State -->
+                <div id="error" class="result-state error-state" style="display:none;">
+                    <div class="state-icon">⚠️</div>
+                    <h3>Face not detected</h3>
+                    <p>Make sure the image shows a clear, front-facing photo with both eyes visible, then try again.</p>
+                </div>
+
+                <!-- Match Result -->
+                <div id="resultHolder" class="result-state match-state" style="display:none;"></div>
+
+                <!-- Probability Table -->
+                <div id="divClassTable" class="prob-table-wrap" style="display:none;">
+                    <div class="prob-table-label">Confidence Scores</div>
+                    <table id="classTable">
+                        <thead>
+                            <tr>
+                                <th>Athlete</th>
+                                <th>Score</th>
+                                <th>Bar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- FIX: "Leonel" → "Lionel", "Rodger" → "Roger" -->
+                            <tr>
+                                <td>Lionel Messi</td>
+                                <td id="score_lionel_messi">—</td>
+                                <td><div class="score-bar"><div class="score-fill" id="bar_lionel_messi"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Maria Sharapova</td>
+                                <td id="score_maria_sharapova">—</td>
+                                <td><div class="score-bar"><div class="score-fill" id="bar_maria_sharapova"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Roger Federer</td>
+                                <td id="score_roger_federer">—</td>
+                                <td><div class="score-bar"><div class="score-fill" id="bar_roger_federer"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Serena Williams</td>
+                                <td id="score_serena_williams">—</td>
+                                <td><div class="score-bar"><div class="score-fill" id="bar_serena_williams"></div></div></td>
+                            </tr>
+                            <tr>
+                                <td>Virat Kohli</td>
+                                <td id="score_virat_kohli">—</td>
+                                <td><div class="score-bar"><div class="score-fill" id="bar_virat_kohli"></div></div></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p>Built with Python · OpenCV · Scikit-learn · Flask</p>
+    </footer>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"></script>
+    <script src="./dropzone.min.js"></script>
+    <script src="./app.js"></script>
+</body>
+</html>
